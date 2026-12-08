@@ -1,0 +1,8 @@
+backups/*
+!backups/.gitkeep
+dist/*
+!dist/.gitkeep
+__pycache__/
+
+node_modules/
+outputs/

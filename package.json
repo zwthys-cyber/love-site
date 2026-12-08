@@ -1,0 +1,13 @@
+{
+  "name": "love-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "check": "node --check src/scene.js && node --check src/weather.js && node --check src/app.js",
+    "test": "node scripts/check.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

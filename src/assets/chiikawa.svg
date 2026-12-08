@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 190" fill="none">
+<title>抱着爱心的吉伊</title>
+<g stroke="#54444a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="90" cy="174" rx="57" ry="6" fill="#a4d9ff" opacity=".12" stroke="none"/>
+<path d="M57 143c-8 13-6 25 2 26 7 1 12-8 15-13m36-2c2 11 9 16 15 13 8-4 4-18-2-26" fill="#fffaf7"/>
+<path d="M55 113c-9 18-8 41 4 48 12 7 49 8 62-1 11-8 9-32 0-48" fill="#fffaf7"/>
+<path d="M39 50C18 39 25 15 42 16c15 0 21 16 17 27m63 0c-3-18 7-29 19-26 18 3 18 26 1 35" fill="#fffaf7"/>
+<path d="M43 41c-7-3-10-11-4-14 5-3 11 3 12 9m79 2c-1-7 3-12 8-11 7 1 6 9 1 14" stroke="#e8c9cd" stroke-width="5"/>
+<path d="M90 34c35-1 65 15 66 47 1 30-21 49-65 49-45 0-66-18-66-47 0-32 28-49 65-49Z" fill="#fffaf7"/>
+<path d="m56 61 9-3m51 0 9 3" stroke-width="2.6"/>
+<ellipse cx="62" cy="77" rx="5.8" ry="7" fill="#42383d" stroke="none"/>
+<ellipse cx="119" cy="77" rx="5.8" ry="7" fill="#42383d" stroke="none"/>
+<circle cx="64" cy="74.5" r="1.6" fill="white" stroke="none"/><circle cx="121" cy="74.5" r="1.6" fill="white" stroke="none"/>
+<ellipse cx="47" cy="92" rx="14" ry="8" fill="#f5bdc9" stroke="none"/><ellipse cx="134" cy="92" rx="14" ry="8" fill="#f5bdc9" stroke="none"/>
+<path d="m41 89-2 4m8-4-2 4m85-4-2 4m8-4-2 4" stroke="#de8fa6" stroke-width="1.6"/>
+<path d="M81 88q4 10 10 0 6 10 10 0m-10 1v5" stroke-width="2.2"/>
+<path d="M55 119q34 14 68 0l-1 11q-33 14-66 0Z" fill="#aedcf1" stroke="#6486a2" stroke-width="2"/>
+<path d="m112 132 9 15 12-6-9-17" fill="#aedcf1" stroke="#6486a2" stroke-width="2"/>
+<path d="M91 163c-6-5-30-19-30-32 0-13 19-17 30-3 11-14 30-10 30 3 0 13-24 27-30 32Z" fill="#f3a5bc" stroke="#b96987" stroke-width="2.5"/>
+<path d="M65 132c-12-8-19-1-16 6 2 5 10 8 18 7m48-13c12-8 19-1 16 6-2 5-10 8-18 7" fill="#fffaf7"/>
+<path d="m148 11 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffe1a8" stroke="none"/>
+</g></svg>

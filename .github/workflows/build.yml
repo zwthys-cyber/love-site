@@ -1,0 +1,45 @@
+name: Build and check love site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: love-site-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install test dependencies
+        run: npm ci
+      - name: Check JavaScript and build standalone page
+        run: |
+          npm run check
+          npm run build
+      - name: Install browser on GitHub runner
+        run: npx playwright install --with-deps chromium
+      - name: Check mobile, desktop, and camera animation
+        run: npm test
+      - name: Save deployable page and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: love-site-${{ github.sha }}
+          path: |
+            dist/index.html
+            outputs/screenshots/
+          if-no-files-found: error
+          retention-days: 14
