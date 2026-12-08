@@ -1,5 +1,5 @@
 // Snow, distant winter scenery, and bounded fireworks; no external assets.
-let snowflakes=[],rockets=[],fireworkSparks=[],fireworkLaunches=0,nextFireworkAt=7.4;
+let snowflakes=[],rockets=[],fireworkSparks=[],fireworkLaunches=0,nextFireworkAt=1.8;
 const fireworkColors=['#ffd792','#ffc3e2','#c9e6ff'];
 function initWeather(){
  snowflakes=Array.from({length:w<650?66:110},(_,i)=>({x:Math.random(),y:Math.random(),size:1.2+Math.random()*(i%4===0?7:3),speed:12+Math.random()*25,phase:Math.random()*Math.PI*2,front:i%4===0,angle:Math.random()*Math.PI}));
@@ -22,23 +22,30 @@ function renderWinterBackground(clock){
  drawSnow(clock,false);
 }
 function launchFirework(x,y){
+ if(rockets.length>=3)return;
  fireworkLaunches++;canvas.dataset.fireworkLaunches=String(fireworkLaunches);
  const color=fireworkColors[(fireworkLaunches-1)%fireworkColors.length];
- const targetX=x??w*(fireworkLaunches%2?.23:.77),targetY=y??h*(.24+Math.random()*.12);
+ const targetX=x??w*(fireworkLaunches%2?.25:.75),targetY=y??h*(.29+Math.random()*.11);
  if(reduce){explodeFirework(targetX,targetY,color,true);return;}
- if(rockets.length>=3)return;
- rockets.push({x:targetX+(Math.random()-.5)*w*.15,y:h*.83,targetX,targetY,color,life:0,duration:.8+Math.random()*.25});
+ rockets.push({x:targetX+(Math.random()-.5)*w*.12,y:h*.88,targetX,targetY,color,life:0,duration:.78+Math.random()*.2});
 }
 function explodeFirework(x,y,color,still=false){
- const count=w<650?60:90;
- for(let i=0;i<count;i++){const a=i/count*Math.PI*2,speed=(48+Math.random()*65)*(w<650?.85:1.15);fireworkSparks.push({x:still?x+Math.cos(a)*speed*.55:x,y:still?y+Math.sin(a)*speed*.55:y,px:x,py:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,max:still?4:1.9+Math.random()*.9,color,still});}
- fireworkSparks=fireworkSparks.slice(-540);
+ const count=w<650?120:175,radius=Math.max(110,Math.min(w*.34,270)),style=fireworkLaunches%3;
+ canvas.dataset.fireworkBloomRadius=radius.toFixed(1);
+ for(let i=0;i<count;i++){const a=i/count*Math.PI*2,outer=i%4!==0,factor=outer?1:.54,speed=radius*(1.03+Math.random()*.26)*factor;
+  fireworkSparks.push({x:still?x+Math.cos(a)*radius*factor:x,y:still?y+Math.sin(a)*radius*factor:y,cx:x,cy:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,max:still?4:2.65+Math.random()*.8,color:i%5===0?'#fff4dd':color,still,trail:[],glow:i%4===0,style});}
+ fireworkSparks=fireworkSparks.slice(-1000);
 }
 function renderFireworks(dt,t){
- if(started&&!reduce&&t>=nextFireworkAt){launchFirework();nextFireworkAt=t+3.8+Math.random()*1.6;}
- ctx.globalCompositeOperation='lighter';
- for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life+=dt;const p=Math.min(1,r.life/r.duration),oldX=r.x,oldY=r.y;r.x+=(r.targetX-r.x)*Math.min(1,dt*5);r.y=h*.83+(r.targetY-h*.83)*(1-Math.pow(1-p,1.6));ctx.globalAlpha=.7;ctx.strokeStyle=r.color;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(oldX,oldY+9);ctx.lineTo(r.x,r.y);ctx.stroke();point(r.x,r.y,1.4,.9);if(p>=1){explodeFirework(r.x,r.y,r.color);rockets.splice(i,1);}}
- for(const spark of fireworkSparks){spark.age+=dt;const fade=Math.max(0,1-spark.age/spark.max);if(!spark.still){spark.px=spark.x;spark.py=spark.y;spark.vx*=Math.pow(.985,dt*30);spark.vy+=23*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}ctx.strokeStyle=spark.color;ctx.globalAlpha=fade*.82;ctx.lineWidth=spark.still?1.4:1.1;ctx.beginPath();ctx.moveTo(spark.still?spark.x-2:spark.px,spark.still?spark.y:spark.py);ctx.lineTo(spark.x,spark.y);ctx.stroke();if(spark.age<.25||spark.still)point(spark.x,spark.y,.8,fade*.5);}
- fireworkSparks=fireworkSparks.filter(s=>s.age<s.max);canvas.dataset.activeFireworkParticles=String(fireworkSparks.length);ctx.globalAlpha=1;
+ if(started&&!reduce&&t>=nextFireworkAt){launchFirework();nextFireworkAt=t+2.65+Math.random()*.65;}
+ ctx.globalCompositeOperation='lighter';let largestRadius=0;
+ for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life+=dt;const p=Math.min(1,r.life/r.duration),oldX=r.x,oldY=r.y;r.x+=(r.targetX-r.x)*Math.min(1,dt*5);r.y=h*.88+(r.targetY-h*.88)*(1-Math.pow(1-p,1.6));ctx.globalAlpha=.8;ctx.strokeStyle=r.color;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(oldX,oldY+15);ctx.lineTo(r.x,r.y);ctx.stroke();point(r.x,r.y,2,.95);if(p>=1){explodeFirework(r.x,r.y,r.color);rockets.splice(i,1);}}
+ for(const spark of fireworkSparks){spark.age+=dt;const fade=Math.max(0,1-spark.age/spark.max);
+  if(!spark.still){spark.trail.push({x:spark.x,y:spark.y});if(spark.trail.length>7)spark.trail.shift();spark.vx*=Math.pow(.88,dt);spark.vy+=20*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}
+  largestRadius=Math.max(largestRadius,Math.hypot(spark.x-spark.cx,spark.y-spark.cy));
+  ctx.strokeStyle=spark.color;ctx.globalAlpha=fade*.7;ctx.lineWidth=spark.still?1.8:1.25;ctx.beginPath();if(spark.trail.length){ctx.moveTo(spark.trail[0].x,spark.trail[0].y);for(const p of spark.trail)ctx.lineTo(p.x,p.y);}else ctx.moveTo(spark.x-2,spark.y);ctx.lineTo(spark.x,spark.y);ctx.stroke();
+  ctx.fillStyle=spark.color;ctx.globalAlpha=fade*(.75+.25*Math.sin(spark.age*13+spark.vx));ctx.beginPath();ctx.arc(spark.x,spark.y,fade*1.3+.35,0,Math.PI*2);ctx.fill();if(spark.glow)point(spark.x,spark.y,1.25,fade*.48);
+ }
+ fireworkSparks=fireworkSparks.filter(s=>s.age<s.max);canvas.dataset.activeFireworkParticles=String(fireworkSparks.length);canvas.dataset.visibleFireworkRadius=largestRadius.toFixed(1);ctx.globalAlpha=1;
 }
-function resetFireworks(){rockets=[];fireworkSparks=[];nextFireworkAt=7.4;}
+function resetFireworks(){rockets=[];fireworkSparks=[];nextFireworkAt=1.8;}

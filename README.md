@@ -1,4 +1,4 @@
-# 给史金芳的星光惊喜
+# 给乐乐的星光惊喜
 
 网址：https://txx.app/love/
 
@@ -64,3 +64,5 @@ Nginx 配置在 `/etc/nginx/sites-available/txx.app`，网页目录为 `/var/www
 `package.json` 和 `package-lock.json` 固定浏览器测试依赖；线上页面仍不需要 npm。构建产物在对应 Actions 运行的 `love-site-提交SHA` 附件中，完整网页位于 `dist/index.html`。
 
 仓库：https://github.com/zwthys-cyber/love-site 。此工作流仅负责构建和检查，暂未配置从 GitHub 自动部署到服务器。现有网站继续由 Nginx 提供服务，地址不变。
+
+当前效果：称呼统一为乐乐；烟花默认自动升空、每约 3 秒交替绽放，手机单朵基础直径约为屏宽的 68%，带双层花瓣和拖尾。圣诞树采用 11 层枝冠、双股丝带和 30 颗动态挂饰。所有构建、语法检查和浏览器验收在 GitHub 执行。
