@@ -14,25 +14,23 @@
 - `src/weather.js`：分层六角雪花、极光幕、远山和烟花。烟花自动在镜头拉远后绽放，也能点击按钮触发；粒子数有上限，减少动态效果偏好下使用静态绽放。
 - `src/app.js`：拆礼物、重播、爱心切换、吉伊彩蛋、逐字情书和音乐；情书正文在 `letterText` 中。
 - `scripts/build.py`：把源码合并成独立 HTML。
-- `scripts/deploy.sh`：构建、语法检查、备份、原子替换、HTTPS 内容校验；校验失败自动恢复。
+- `scripts/deploy.sh`：接收 GitHub 构建产物，备份、原子替换和校验 HTTPS 内容；校验失败自动恢复。
 - `scripts/check.cjs`：浏览器验收脚本，需要单独提供 Playwright 环境。
 - `dist/index.html`：生成的完整页面，可单文件离线打开，也可上传静态托管。
 - `backups/`：每次发布前的网页备份，不加入 Git。
 
 ## 修改与发布
 
-修改 `src/`，不要直接修改线上网页或 `dist/`。
+修改 `src/` 并提交到 GitHub，GitHub Actions 会执行构建、语法检查、浏览器验收和打包。服务器只下载、备份和部署已经构建好的 HTML，不执行构建或浏览器测试。
+
+从成功的 Actions 运行下载构建附件并解压，部署其 `dist/index.html`：
 
 ```bash
 cd /opt/love-site
-python3 scripts/build.py
-node --check src/scene.js
-node --check src/weather.js
-node --check src/app.js
-bash scripts/deploy.sh
+bash scripts/deploy.sh /绝对路径/下载的产物/dist/index.html
 ```
 
-构建需要 Python 3，语法检查需要 Node.js，发布还需要 curl 及写入站点目录的权限。不需要重启 Nginx。
+发布脚本会原子替换网页、校验线上 HTTPS 内容，失败时恢复旧版。不需要重启 Nginx。
 
 ## 浏览器检查
 
@@ -44,7 +42,7 @@ LD_LIBRARY_PATH=/tmp/love-qa/libs/usr/lib64 \
 PLAYWRIGHT_MODULE=/tmp/love-qa/node_modules/playwright node scripts/check.cjs
 ```
 
-服务器浏览器测试依赖和测试截图位于临时目录 `/tmp/love-qa`，不属于页面运行依赖。迁移到其他机器时，另行准备 Playwright 与 Chromium。
+以上为开发诊断的调用方式。日常构建与浏览器检查统一在 GitHub runner 执行，截图随 Actions 产物上传。服务器上以前准备的 `/tmp/love-qa` 仅为历史诊断环境，不再用于构建或测试。
 
 ## 恢复旧版
 
