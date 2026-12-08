@@ -32,8 +32,8 @@ function launchFirework(x,y){
 function explodeFirework(x,y,color,still=false){
  const count=w<650?120:175,radius=Math.max(110,Math.min(w*.34,270)),style=fireworkLaunches%3;
  canvas.dataset.fireworkBloomRadius=radius.toFixed(1);
- for(let i=0;i<count;i++){const a=i/count*Math.PI*2,outer=i%4!==0,factor=outer?1:.54,speed=radius*(1.03+Math.random()*.26)*factor;
-  fireworkSparks.push({x:still?x+Math.cos(a)*radius*factor:x,y:still?y+Math.sin(a)*radius*factor:y,cx:x,cy:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,max:still?4:2.65+Math.random()*.8,color:i%5===0?'#fff4dd':color,still,trail:[],glow:i%4===0,style});}
+ for(let i=0;i<count;i++){const a=i/count*Math.PI*2,outer=i%4!==0,factor=outer?1:.54,speed=radius*(2.0+Math.random()*.24)*factor;
+  fireworkSparks.push({x:still?x+Math.cos(a)*radius*factor:x,y:still?y+Math.sin(a)*radius*factor:y,cx:x,cy:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,max:still?4:2.15+Math.random()*.55,color:i%5===0?'#fff4dd':color,still,trail:[],glow:i%4===0,style});}
  fireworkSparks=fireworkSparks.slice(-1000);
 }
 function renderFireworks(dt,t){
@@ -41,9 +41,9 @@ function renderFireworks(dt,t){
  ctx.globalCompositeOperation='lighter';let largestRadius=0;
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life+=dt;const p=Math.min(1,r.life/r.duration),oldX=r.x,oldY=r.y;r.x+=(r.targetX-r.x)*Math.min(1,dt*5);r.y=h*.88+(r.targetY-h*.88)*(1-Math.pow(1-p,1.6));ctx.globalAlpha=.8;ctx.strokeStyle=r.color;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(oldX,oldY+15);ctx.lineTo(r.x,r.y);ctx.stroke();point(r.x,r.y,2,.95);if(p>=1){explodeFirework(r.x,r.y,r.color);rockets.splice(i,1);}}
  for(const spark of fireworkSparks){spark.age+=dt;const fade=Math.max(0,1-spark.age/spark.max);
-  if(!spark.still){spark.trail.push({x:spark.x,y:spark.y});if(spark.trail.length>7)spark.trail.shift();spark.vx*=Math.pow(.88,dt);spark.vy+=20*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}
+  if(!spark.still){spark.trail.push({x:spark.x,y:spark.y});if(spark.trail.length>7)spark.trail.shift();const drag=Math.exp(-1.85*dt);spark.vx*=drag;spark.vy=spark.vy*drag+12*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}
   largestRadius=Math.max(largestRadius,Math.hypot(spark.x-spark.cx,spark.y-spark.cy));
-  ctx.strokeStyle=spark.color;ctx.globalAlpha=fade*.7;ctx.lineWidth=spark.still?1.8:1.25;ctx.beginPath();if(spark.trail.length){ctx.moveTo(spark.trail[0].x,spark.trail[0].y);for(const p of spark.trail)ctx.lineTo(p.x,p.y);}else ctx.moveTo(spark.x-2,spark.y);ctx.lineTo(spark.x,spark.y);ctx.stroke();
+  ctx.strokeStyle=spark.color;ctx.globalAlpha=Math.pow(fade,.55)*.8;ctx.lineWidth=spark.still?1.8:1.25;ctx.beginPath();if(spark.trail.length){ctx.moveTo(spark.trail[0].x,spark.trail[0].y);for(const p of spark.trail)ctx.lineTo(p.x,p.y);}else ctx.moveTo(spark.x-2,spark.y);ctx.lineTo(spark.x,spark.y);ctx.stroke();
   ctx.fillStyle=spark.color;ctx.globalAlpha=fade*(.75+.25*Math.sin(spark.age*13+spark.vx));ctx.beginPath();ctx.arc(spark.x,spark.y,fade*1.3+.35,0,Math.PI*2);ctx.fill();if(spark.glow)point(spark.x,spark.y,1.25,fade*.48);
  }
  fireworkSparks=fireworkSparks.filter(s=>s.age<s.max);canvas.dataset.activeFireworkParticles=String(fireworkSparks.length);canvas.dataset.visibleFireworkRadius=largestRadius.toFixed(1);ctx.globalAlpha=1;

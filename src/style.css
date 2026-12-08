@@ -9,3 +9,5 @@ dialog{border:1px solid #eeb7d044;border-radius:18px;background:linear-gradient(
 .replay{font-size:12px!important}.mascot{top:226px;bottom:auto}@media(max-width:650px){.mascot{top:225px;bottom:auto}}@media(max-height:650px){.mascot{top:150px;bottom:auto}}
 
 .fireworks{position:fixed;z-index:7;left:50%;top:91px;transform:translateX(-50%);font-size:12px;padding:9px 15px;min-height:37px;opacity:0;pointer-events:none;transition:opacity 1s;color:#ffe0b2;border-color:#d4ac654d;background:#39261c80}.opened .fireworks{opacity:1;pointer-events:auto}@media(max-width:650px){.fireworks{top:90px;min-height:36px;padding:8px 12px}}@media(max-height:650px){.fireworks{top:62px;min-height:31px;padding:6px 10px;font-size:11px}}
+
+.replay{padding:0;white-space:nowrap;line-height:1;display:grid;place-items:center}
