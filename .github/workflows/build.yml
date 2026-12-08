@@ -29,9 +29,15 @@ jobs:
         run: |
           npm run check
           npm run build
-      - name: Install browser on GitHub runner
-        run: npx playwright install --with-deps chromium
+      - name: Prepare screenshot font
+        run: |
+          command -v google-chrome
+          mkdir -p "$HOME/.local/share/fonts"
+          curl --fail --location --retry 2 --max-time 60 'https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf' --output "$HOME/.local/share/fonts/NotoSansSC.ttf"
+          fc-cache -f "$HOME/.local/share/fonts"
       - name: Check mobile, desktop, and camera animation
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
         run: npm test
       - name: Save deployable page and screenshots
         if: ${{ !cancelled() }}

@@ -77,3 +77,5 @@ Nginx 配置在 `/etc/nginx/sites-available/txx.app`，网页目录为 `/var/www
 
 
 当前树体以用户录屏为准：银白与粉色光粒汇成透明锥形树，外绕双股螺旋光带，底部为光粒核心与悬浮星光环。保留由近及远镜头、自动烟花、雪花、乐乐称呼、吉伊和自动滚动情书。不使用实体绿色松树或木质树干。
+
+GitHub 验收使用 Ubuntu runner 预装的 Chrome，通过 `PLAYWRIGHT_CHANNEL=chrome` 选择，避免每次重装浏览器及系统依赖；仅单独准备截图所需的中文字体。
