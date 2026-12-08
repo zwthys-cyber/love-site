@@ -10,7 +10,7 @@ function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2)
  const count=w<650?2350:3200;
  for(let i=0;i<count;i++){const f=rand(),a=rand()*Math.PI*2,r=.83*Math.pow(1-f,.88)*(.74+.26*Math.pow(1-((f*11)%1),.65))*(.94+.06*rand());particles.push({x:Math.cos(a)*r,y:-1.1+f*2.42,z:Math.sin(a)*r,s:.45+rand()*.8,phase:rand()*6.28,hx:Math.pow(Math.sin(a),3),hy:(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16,fill:.82+rand()*.18});}
  for(let i=0;i<(w<650?1100:1600);i++){const a=rand()*Math.PI*2,r=i%3===0?.94+Math.round(rand()*5)*.15+(rand()-.5)*.035:.7+Math.pow(rand(),.65)*1.2;floor.push({a,r,y:-1.12+(rand()-.5)*.025,s:.5+rand()*.7,phase:rand()*6.28});}
- for(let i=0;i<30;i++){const f=.06+rand()*.85,a=i*2.39996,r=.84*Math.pow(1-f,.88);ornaments.push({x:Math.cos(a)*r,y:-1.1+f*2.42,z:Math.sin(a)*r,phase:rand()*6.28,color:i%3===0?'#ffd391':i%3===1?'#ff8ebf':'#d4e8ff'});}
+ for(let i=0;i<30;i++){const f=.06+rand()*.85,a=i*2.39996,r=.84*Math.pow(1-f,.88);ornaments.push({x:Math.cos(a)*r,y:-1.1+f*2.42,z:Math.sin(a)*r,phase:rand()*6.28,color:i%3===0?'#ffe1a3':i%3===1?'#f7a8c8':'#e6f3ff'});}
  for(let i=0;i<110;i++)snow.push({x:rand(),y:rand(),s:.35+rand()*.8,phase:rand()*6.28,v:.003+rand()*.01});
 }
 function sprite(color){const c=document.createElement('canvas');c.width=c.height=40;const g=c.getContext('2d'),gradient=g.createRadialGradient(20,20,0,20,20,20);gradient.addColorStop(0,'#fff6fc');gradient.addColorStop(.1,color);gradient.addColorStop(.32,color+'55');gradient.addColorStop(1,color+'00');g.fillStyle=gradient;g.fillRect(0,0,40,40);return c;}
@@ -29,6 +29,8 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
   const progress=reduce?1:Math.max(0,Math.min(1,(t-.15)/7)),zoom=ease(progress),camera=2.25+zoom*3.35,pitch=.19+zoom*.17,yaw=(reduce?.25:t*.105)+manualYaw;
   const unit=Math.min(h*.175,w*.385),cy=h*.525,cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosP=Math.cos(pitch),sinP=Math.sin(pitch);
   function project(x,y,z,face=false){const rx=face?x:x*cosY+z*sinY,rz=face?z:-x*sinY+z*cosY,py=y*cosP-rz*sinP,depth=y*sinP+rz*cosP;const distance=camera+depth;if(distance<.45)return null;const scale=5.6/distance;return {x:w/2+rx*unit*scale,y:cy-py*unit*scale,k:scale,depth};}
+  // Elliptical rings and warm light anchor the floating tree like a tiny stage.
+  if(heartMix<.99){ctx.save();ctx.globalCompositeOperation='lighter';for(let ring=0;ring<3;ring++){ctx.beginPath();for(let j=0;j<=100;j++){const a=j/100*Math.PI*2,pos=project(Math.cos(a)*(1.03+ring*.17),-1.15,Math.sin(a)*(1.03+ring*.17));if(pos){if(j===0)ctx.moveTo(pos.x,pos.y);else ctx.lineTo(pos.x,pos.y);}}ctx.lineWidth=ring===1?.75:.4;ctx.strokeStyle=ring===1?'#efcc9b':'#e5bfd9';ctx.globalAlpha=(ring===1?.21:.12)*(1-heartMix);ctx.stroke();}ctx.restore();}
   const points=[];
   for(const p of floor){const a=p.a+clock*.025,pos=project(Math.cos(a)*p.r,p.y,Math.sin(a)*p.r);if(pos)points.push({...pos,s:p.s,alpha:(.32+(1+Math.sin(clock+p.phase))*.18)*(1-heartMix*.6),rose:false});}
   for(const p of particles){const tree=project(p.x,p.y,p.z),heart=project(p.hx*1.03*p.fill,p.hy*1.03*p.fill+.12,p.z*.13,true);if(tree&&heart){const pos={x:tree.x+(heart.x-tree.x)*heartMix,y:tree.y+(heart.y-tree.y)*heartMix,k:tree.k+(heart.k-tree.k)*heartMix,depth:tree.depth+(heart.depth-tree.depth)*heartMix};points.push({...pos,s:p.s,alpha:.48+.22*Math.sin(clock*1.4+p.phase),rose:true});}}
