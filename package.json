@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "python3 scripts/build.py",
-    "check": "node --check src/scene.js && node --check src/weather.js && node --check src/app.js",
+    "check": "node --check src/scene.js && node --check src/tree.js && node --check src/weather.js && node --check src/app.js",
     "test": "node scripts/check.cjs"
   },
   "devDependencies": {

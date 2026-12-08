@@ -5,7 +5,7 @@ import base64
 root=Path(__file__).resolve().parents[1]
 html=(root/'src/index.html').read_text()
 css=(root/'src/style.css').read_text()
-js='\n'.join((root/'src'/name).read_text() for name in ['scene.js','weather.js','app.js'])
+js='\n'.join((root/'src'/name).read_text() for name in ['scene.js','tree.js','weather.js','app.js'])
 assert html.count('{{STYLES}}')==1 and html.count('{{SCRIPT}}')==1
 assert '</script' not in js.lower()
 html=html.replace('{{STYLES}}',css).replace('{{SCRIPT}}',js)
