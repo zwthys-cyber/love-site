@@ -1,6 +1,7 @@
 // Snow, distant winter scenery, and bounded fireworks; no external assets.
 let snowflakes=[],rockets=[],fireworkSparks=[],fireworkLaunches=0,nextFireworkAt=1.8;
 const fireworkColors=['#ffd792','#ffc3e2','#c9e6ff'];
+const fireworkSprites={};
 function initWeather(){
  snowflakes=Array.from({length:w<650?66:110},(_,i)=>({x:Math.random(),y:Math.random(),size:1.2+Math.random()*(i%4===0?7:3),speed:12+Math.random()*25,phase:Math.random()*Math.PI*2,front:i%4===0,angle:Math.random()*Math.PI}));
  canvas.dataset.snowflakes=String(snowflakes.length);
@@ -38,7 +39,7 @@ function explodeFirework(x,y,color,still=false){
  canvas.dataset.fireworkBloomRadius=radius.toFixed(1);
  for(let i=0;i<count;i++){
   // Random 3D directions project to a filled bloom instead of equally spaced spokes.
-  const a=Math.random()*Math.PI*2,z=Math.random()*2-1,depth=Math.sqrt(1-z*z),factor=.12+.88*depth,speed=radius*(1.55+Math.random()*.75)*factor,lifetime=still?4:1.65+Math.random()*1.7;
+  const a=Math.random()*Math.PI*2,z=Math.random()*2-1,depth=Math.sqrt(1-z*z),factor=.08+.92*Math.pow(Math.random(),.65),speed=radius*(1.55+Math.random()*.75)*factor,lifetime=still?4:1.65+Math.random()*1.7;
   const scatter=still?radius*factor:0;
   fireworkSparks.push({x:x+Math.cos(a)*scatter,y:y+Math.sin(a)*scatter,cx:x,cy:y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,max:lifetime,color:i%7===0?'#fff2d7':color,still,trail:[],glow:i%3===0,style,depth:.6+Math.random()*.6,twinkle:Math.random()*6.28});}
  fireworkSparks=fireworkSparks.slice(-1000);
@@ -48,10 +49,10 @@ function renderFireworks(dt,t){
  ctx.globalCompositeOperation='lighter';let largestRadius=0;
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.life+=dt;const p=Math.min(1,r.life/r.duration),oldX=r.x,oldY=r.y;r.x+=(r.targetX-r.x)*Math.min(1,dt*5);r.y=h*.88+(r.targetY-h*.88)*(1-Math.pow(1-p,1.6));ctx.globalAlpha=.8;ctx.strokeStyle=r.color;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(oldX,oldY+15);ctx.lineTo(r.x,r.y);ctx.stroke();point(r.x,r.y,2,.95);if(p>=1){explodeFirework(r.x,r.y,r.color);rockets.splice(i,1);}}
  for(const spark of fireworkSparks){spark.age+=dt;const fade=Math.max(0,1-spark.age/spark.max);
-  if(!spark.still){spark.trail.push({x:spark.x,y:spark.y});if(spark.trail.length>4)spark.trail.shift();const drag=Math.exp(-1.48*dt);spark.vx*=drag;spark.vy=spark.vy*drag+46*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}
+  if(!spark.still){spark.trail.push({x:spark.x,y:spark.y});if(spark.trail.length>3)spark.trail.shift();const drag=Math.exp(-1.48*dt);spark.vx*=drag;spark.vy=spark.vy*drag+46*dt;spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;}
   largestRadius=Math.max(largestRadius,Math.hypot(spark.x-spark.cx,spark.y-spark.cy));
-  ctx.strokeStyle=spark.color;ctx.globalAlpha=Math.pow(fade,.7)*.46;ctx.lineWidth=spark.still?1.5:.72;ctx.beginPath();if(spark.trail.length){ctx.moveTo(spark.trail[0].x,spark.trail[0].y);for(const p of spark.trail)ctx.lineTo(p.x,p.y);}else ctx.moveTo(spark.x-2,spark.y);ctx.lineTo(spark.x,spark.y);ctx.stroke();
-  ctx.fillStyle=spark.color;ctx.globalAlpha=Math.pow(fade,.6)*(.72+.28*Math.sin(spark.age*17+spark.twinkle));ctx.beginPath();ctx.arc(spark.x,spark.y,(fade*1.1+.35)*spark.depth,0,Math.PI*2);ctx.fill();if(spark.glow)point(spark.x,spark.y,1.3*spark.depth,fade*.7);
+  ctx.strokeStyle=spark.color;ctx.globalAlpha=Math.pow(fade,.7)*.17;ctx.lineWidth=spark.still?1.5:.55;ctx.beginPath();if(spark.trail.length){ctx.moveTo(spark.trail[0].x,spark.trail[0].y);for(const p of spark.trail)ctx.lineTo(p.x,p.y);}else ctx.moveTo(spark.x-2,spark.y);ctx.lineTo(spark.x,spark.y);ctx.stroke();
+  ctx.fillStyle=spark.color;ctx.globalAlpha=Math.pow(fade,.6)*(.72+.28*Math.sin(spark.age*17+spark.twinkle));ctx.beginPath();ctx.arc(spark.x,spark.y,(fade*1.1+.35)*spark.depth,0,Math.PI*2);ctx.fill();const glow=fireworkSprites[spark.color]||(fireworkSprites[spark.color]=sprite(spark.color)),size=(.8+.7*fade)*spark.depth;ctx.globalAlpha=Math.pow(fade,.7)*.72;ctx.drawImage(glow,spark.x-size*4,spark.y-size*4,size*8,size*8);
  }
  fireworkSparks=fireworkSparks.filter(s=>s.age<s.max);canvas.dataset.activeFireworkParticles=String(fireworkSparks.length);canvas.dataset.visibleFireworkRadius=largestRadius.toFixed(1);ctx.globalAlpha=1;
 }
