@@ -1,4 +1,4 @@
-$('#openGift').addEventListener('click',()=>{if(started)return;started=true;start=performance.now();$('#gift').inert=true;$('#gift').classList.add('leaving');document.body.classList.add('opened');$('footer').inert=false;$('#music').inert=false;$('#mascot').inert=false;$('#replay').inert=false;$('#fireworks').inert=false;for(const gift of document.querySelectorAll('.orbit-gift'))gift.inert=false;$('#letterBtn').focus({preventScroll:true});});
+$('#openGift').addEventListener('click',()=>{if(started)return;started=true;start=performance.now();$('#gift').inert=true;$('#gift').classList.add('leaving');document.body.classList.add('opened');$('footer').inert=false;$('#music').inert=false;$('#mascot').inert=false;$('#fireworks').inert=false;for(const gift of document.querySelectorAll('.orbit-gift'))gift.inert=false;$('#letterBtn').focus({preventScroll:true});});
 $('#secret').addEventListener('click',()=>{heartTarget=heartTarget?0:1;document.body.classList.toggle('in-love',!!heartTarget);$('#secret').setAttribute('aria-pressed',String(!!heartTarget));$('#secret').textContent=heartTarget?'再看那棵圣诞树':'还有一个秘密';$('#wish').textContent=heartTarget?'星星会落下，我对你的喜欢不会。':'愿你眼里有星光，身边一直有我。';burst(w/2,h*.5);});
 const letterText='知道你喜欢吉伊，\n所以，也把这份小小的可爱藏进了礼物里。\n\n你喜欢的东西，我也想认真放在心上。\n\n想了很久，该送你一份什么样的礼物。\n\n后来觉得，星星很好，冬天很好，\n但都不如你来到我身边的那一刻好。\n\n所以，我把一整片星光藏进这里，\n让每一次闪烁，都替我说一句喜欢你。\n\n乐乐，你不用每一天都闪闪发光。\n开心时，我想陪你笑；\n累了的时候，也想让你安心靠一靠。\n\n我想要的浪漫，是以后提起“我们”，\n总有很多、很多个明天。\n\n冬天的第一份偏爱，和往后的每一份，\n都想留给你。';
 $('#accessibleLetter').textContent=letterText;
@@ -19,7 +19,6 @@ const chiiMessages=['你喜欢吉伊，而我喜欢你。♡','可爱的吉伊�
 let chiiIndex=0,chiiTimer=null;
 $('#mascot').addEventListener('click',()=>{const message=$('#chiiMessage');message.textContent=chiiMessages[chiiIndex++%chiiMessages.length];message.classList.add('visible');clearTimeout(chiiTimer);chiiTimer=setTimeout(()=>message.classList.remove('visible'),4200);const mascot=$('#mascot');mascot.classList.remove('pop');void mascot.offsetWidth;mascot.classList.add('pop');const r=mascot.getBoundingClientRect();burst(r.left+r.width/2,r.top+30);});
 
-$('#replay').addEventListener('click',()=>{start=performance.now();resetFireworks();manualYaw=0;heartTarget=0;document.body.classList.remove('in-love');$('#secret').setAttribute('aria-pressed','false');$('#secret').textContent='还有一个秘密';$('#wish').textContent='愿你眼里有星光，身边一直有我。';});
 $('#orbitLetter').addEventListener('click',()=>$('#letterBtn').click());
 $('#orbitHeart').addEventListener('click',()=>$('#secret').click());
 $('#orbitChii').addEventListener('click',()=>$('#mascot').click());
