@@ -1,3 +1,18 @@
+// Count calendar days in Beijing time, including the night we met as day one.
+const loveDayMs=86400000,beijingOffsetMs=8*3600000,loveStartDay=Date.UTC(2026,10,28)/loveDayMs;
+let loveDayTimer=null;
+function updateLoveDays(){
+ const now=Date.now(),beijingDay=Math.floor((now+beijingOffsetMs)/loveDayMs);
+ const count=String(Math.max(1,beijingDay-loveStartDay+1));
+ if($('#loveDayCount').textContent!==count)$('#loveDayCount').textContent=count;
+ clearTimeout(loveDayTimer);
+ loveDayTimer=setTimeout(updateLoveDays,(beijingDay+1)*loveDayMs-beijingOffsetMs-now+50);
+}
+updateLoveDays();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLoveDays();});
+window.addEventListener('pageshow',updateLoveDays);
+window.addEventListener('focus',updateLoveDays);
+
 $('#openGift').addEventListener('click',()=>{if(started)return;void startMusic();started=true;start=performance.now();$('#gift').inert=true;$('#gift').classList.add('leaving');document.body.classList.add('opened');$('footer').inert=false;$('#music').inert=false;$('#mascot').inert=false;for(const gift of document.querySelectorAll('.orbit-gift'))gift.inert=false;$('#letterBtn').focus({preventScroll:true});});
 $('#secret').addEventListener('click',()=>{heartTarget=heartTarget?0:1;document.body.classList.toggle('in-love',!!heartTarget);$('#secret').setAttribute('aria-pressed',String(!!heartTarget));$('#secret').textContent=heartTarget?'再看那棵圣诞树':'还有一个秘密';$('#wish').textContent=heartTarget?'星星会落下，我对你的喜欢不会。':'愿你眼里有星光，身边一直有我。';burst(w/2,h*.5);});
 const letterText='知道你喜欢吉伊，\n所以，也把这份小小的可爱藏进了礼物里。\n\n你喜欢的东西，我也想认真放在心上。\n\n想了很久，该送你一份什么样的礼物。\n\n后来觉得，星星很好，冬天很好，\n但都不如你来到我身边的那一刻好。\n\n所以，我把一整片星光藏进这里，\n让每一次闪烁，都替我说一句“喜欢你”。\n\n乐乐，你不用每一天都闪闪发光。\n开心时，我想陪你笑；\n累了的时候，也想让你安心靠一靠。\n\n我想要的浪漫，是往后的每一天，\n都能和你一起。\n\n这个冬天的偏爱，\n和往后每个四季的温柔，都想留给你。';

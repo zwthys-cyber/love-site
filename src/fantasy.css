@@ -13,3 +13,6 @@
 
 /* Give the salutation a gentler scale and keep the letter paragraphs closer. */
 .letter-title{font-size:26px;margin:13px 0}.letter-body{line-height:1.8}.sign{margin:20px 0}@media(max-width:650px){.letter-title{font-size:24px}}
+
+/* A quiet keepsake beneath the greeting, updated at Beijing midnight. */
+.love-days{margin:12px 0 0;text-align:center;font-size:13px;line-height:1.6;letter-spacing:.06em;color:#dec9ef}.love-days strong{font-size:18px;font-weight:500;color:#fff0d6;text-shadow:0 0 12px #eed0ff55;font-variant-numeric:tabular-nums}.love-days small{display:block;margin-top:3px;font-size:10px;letter-spacing:.08em;color:#ad94c3}@media(max-width:650px){.love-days{font-size:12px;margin-top:10px}.love-days strong{font-size:17px}}@media(max-height:650px){.love-days{font-size:11px;margin-top:6px}.love-days strong{font-size:15px}.love-days small{font-size:9px;margin-top:0}.intro:after{margin-top:7px}}
