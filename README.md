@@ -79,3 +79,9 @@ Nginx 配置在 `/etc/nginx/sites-available/txx.app`，网页目录为 `/var/www
 当前树体以用户录屏为准：银白与粉色光粒汇成透明锥形树，外绕双股螺旋光带，底部为光粒核心与悬浮星光环。保留由近及远镜头、自动烟花、雪花、乐乐称呼、吉伊和自动滚动情书。不使用实体绿色松树或木质树干。
 
 GitHub 验收使用 Ubuntu runner 预装的 Chrome，通过 `PLAYWRIGHT_CHANNEL=chrome` 选择，避免每次重装浏览器及系统依赖；仅单独准备截图所需的中文字体。
+
+## 12 月 9 日手绘风参考版本
+
+最新参考是 `ScreenRecording_12-09-2026 12-42-37_1.mov`。当前主树使用 `src/assets/fantasy-tree-v1.png` 的透明绘画素材，紫青色羽毛笔触、弯曲树冠和珠光挂饰。`src/tree.js` 负责镜头推拉、轻微视差、漂浮底座、星星和独立飞动的蝴蝶；`src/fantasy.css` 负责对应配色。该方案是绘画素材结合 2.5D 动画，不是把截图伪称为完整 3D 模型。
+
+素材使用内置图像生成工具制作；完整提示词、用途和文件位置见 `docs/artwork-generation.md`。构建会将素材嵌入独立 HTML，网页不请求第三方图片。源码和素材均保存在仓库中。

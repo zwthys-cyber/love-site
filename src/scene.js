@@ -21,7 +21,7 @@ function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;return;}if(now-last<30)return;const dt=Math.min(.06,(now-last)/1000);last=now;ctx.clearRect(0,0,w,h);
  const t=started?(now-start)/1000:0,clock=reduce?0:now/1000;
  heartMix=reduce?heartTarget:heartMix+(heartTarget-heartMix)*Math.min(1,dt*1.6);
- renderWinterBackground(clock);renderFireworks(dt,t);
+ renderWinterBackground(clock);drawFantasyVisitors(clock,false);renderFireworks(dt,t);
  ctx.globalCompositeOperation='lighter';
  for(const p of snow)point(p.x*w+Math.sin(clock*.1+p.phase)*5,((p.y+clock*p.v)%1)*h,p.s,.13+(1+Math.sin(clock+p.phase))*.12,false);
  if(started){
@@ -29,25 +29,19 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
   const progress=reduce?1:Math.max(0,Math.min(1,(t-.15)/7)),zoom=ease(progress),camera=2.25+zoom*3.35,pitch=.19+zoom*.17,yaw=(reduce?.25:t*.105)+manualYaw;
   const unit=Math.min(h*.175,w*.385),cy=h*.50,cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosP=Math.cos(pitch),sinP=Math.sin(pitch);
   function project(x,y,z,face=false){const rx=face?x:x*cosY+z*sinY,rz=face?z:-x*sinY+z*cosY,py=y*cosP-rz*sinP,depth=y*sinP+rz*cosP;const distance=camera+depth;if(distance<.45)return null;const scale=5.6/distance;return {x:w/2+rx*unit*scale,y:cy-py*unit*scale,k:scale,depth};}
-  // Elliptical rings and warm light anchor the floating tree like a tiny stage.
-  if(heartMix<.99){ctx.save();ctx.globalCompositeOperation='lighter';for(let ring=0;ring<3;ring++){ctx.beginPath();for(let j=0;j<=100;j++){const a=j/100*Math.PI*2,pos=project(Math.cos(a)*(1.03+ring*.17),-1.2,Math.sin(a)*(1.03+ring*.17));if(pos){if(j===0)ctx.moveTo(pos.x,pos.y);else ctx.lineTo(pos.x,pos.y);}}ctx.lineWidth=ring===1?.75:.4;ctx.strokeStyle=ring===1?'#efcc9b':'#e5bfd9';ctx.globalAlpha=(ring===1?.21:.12)*(1-heartMix);ctx.stroke();}ctx.restore();}
-  drawTreeStructure(project,yaw,clock);
+  drawTreeStructure(project,yaw,clock,zoom);
   const points=[];
-  for(const p of floor){const a=p.a+clock*.025,pos=project(Math.cos(a)*p.r,p.y,Math.sin(a)*p.r);if(pos)points.push({...pos,s:p.s,alpha:(.32+(1+Math.sin(clock+p.phase))*.18)*(1-heartMix*.6),rose:false});}
-  for(const p of particles){const tree=project(p.x,p.y,p.z),heart=project(p.hx*1.03*p.fill,p.hy*1.03*p.fill+.12,p.z*.13,true);if(tree&&heart){const pos={x:tree.x+(heart.x-tree.x)*heartMix,y:tree.y+(heart.y-tree.y)*heartMix,k:tree.k+(heart.k-tree.k)*heartMix,depth:tree.depth+(heart.depth-tree.depth)*heartMix};points.push({...pos,s:p.s,alpha:(.44+.18*Math.sin(clock*1.4+p.phase))*(.76-.14*tree.depth),rose:p.phase>2.7});}}
-  // Broad luminous ribbon with a finer companion thread and traveling lights.
-  for(let ribbon=0;ribbon<2;ribbon++){for(let i=0;i<790;i++){const f=i/789,a=f*Math.PI*2*4.8+clock*.045+ribbon*.16,r=.87*Math.pow(1-f,.88)+.018,pos=project(Math.cos(a)*r,-.95+f*2.27+ribbon*.018,Math.sin(a)*r);if(pos){const twinkle=.7+.3*Math.pow(Math.max(0,Math.sin(f*35-clock*1.8)),6);points.push({...pos,s:ribbon?.46:1.03,alpha:(ribbon?.32:.70)*twinkle*(1-heartMix),rose:ribbon===0,ribbon:true});}}}
-  for(const ornament of ornaments){const pos=project(ornament.x,ornament.y,ornament.z);if(pos)points.push({...pos,s:1.2,alpha:(.7+.25*Math.sin(clock*1.8+ornament.phase))*(1-heartMix),rose:true,ornament:true,color:ornament.color});}
+  if(heartMix>.001)for(const p of particles){const tree=project(p.x,p.y,p.z),heart=project(p.hx*1.03*p.fill,p.hy*1.03*p.fill+.12,p.z*.13,true);if(tree&&heart){const pos={x:tree.x+(heart.x-tree.x)*heartMix,y:tree.y+(heart.y-tree.y)*heartMix,k:tree.k+(heart.k-tree.k)*heartMix,depth:tree.depth+(heart.depth-tree.depth)*heartMix};points.push({...pos,s:p.s,alpha:heartMix*(.44+.18*Math.sin(clock*1.4+p.phase))*(.76-.14*tree.depth),rose:p.phase>2.7});}}
   points.sort((a,b)=>b.depth-a.depth);
   for(const p of points){const size=Math.min(4,p.s*p.k)*(w<650?.95:1.1);if(p.alpha<=.01)continue;point(p.x,p.y,size,p.alpha,p.rose);if(p.ornament){ctx.globalAlpha=p.alpha*.7;ctx.strokeStyle=p.color;ctx.lineWidth=.65;ctx.beginPath();const r=Math.min(3.3,p.k*2);ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.stroke();}}
 
-  if(heartMix<.99){const top=project(0,1.48,0);if(top){point(top.x,top.y,4.5*top.k,.65*(1-heartMix));ctx.save();ctx.translate(top.x,top.y);ctx.scale(top.k,top.k);ctx.beginPath();ctx.moveTo(0,6);ctx.bezierCurveTo(-20,-5,-7,-18,0,-9);ctx.bezierCurveTo(7,-18,20,-5,0,6);ctx.fillStyle='#ffb7d7';ctx.globalAlpha=1-heartMix;ctx.shadowBlur=18;ctx.shadowColor='#ff9bce';ctx.fill();ctx.restore();}}
   // Three orbiting gifts remain interactive through projected DOM buttons.
-  giftButtons.forEach((button,i)=>{const a=(reduce?0:clock*.13)+i*Math.PI*2/3,pos=project(Math.cos(a)*.95,-1.1,Math.sin(a)*.95);if(!pos)return;button.style.left=Math.max(25,Math.min(w-25,pos.x))+'px';button.style.top=Math.max(170,Math.min(h-140,pos.y))+'px';button.style.transform=`translate(-50%,-50%) scale(${Math.min(1.35,pos.k*.85)})`;button.style.opacity=String(Math.min(1,zoom*1.7)*(.72+.28*(1-pos.depth/2)));button.style.visibility=zoom>.3?'visible':'hidden';});
+  const art=fantasyLayout(zoom),floorY=art.y+art.height*.49;
+  giftButtons.forEach((button,i)=>{const offsets=[-.34,.34,.18],gx=art.x+w*offsets[i]+(reduce?0:Math.sin(clock*.2+i)*3);button.style.left=Math.max(23,Math.min(w-23,gx))+'px';button.style.top=Math.min(h-142,floorY-4+(i===2?8:0))+'px';button.style.transform='translate(-50%,-50%) scale(.86)';button.style.opacity=String(Math.min(1,zoom*1.7));button.style.visibility=zoom>.3?'visible':'hidden';});
   canvas.dataset.treeOrnaments=String(ornaments.length);canvas.dataset.cameraPhase=progress>=1?'overview':'pullback';canvas.dataset.cameraDistance=camera.toFixed(3);
  }
  for(const b of bursts){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=10*dt;point(b.x,b.y,1.1,1-b.age/2.2);}bursts=bursts.filter(b=>b.age<2.2);
- ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';drawSnow(clock,true);
+ ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';drawSnow(clock,true);drawFantasyVisitors(clock,true);
 }
 canvas.addEventListener('pointerdown',e=>{if(!started||$('#letter').open)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;manualYaw+=(e.clientX-drag.x)*.007;drag.x=e.clientX;drag.y=e.clientY;});

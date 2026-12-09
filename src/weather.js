@@ -16,14 +16,9 @@ function drawSnow(clock,front){
 }
 function renderWinterBackground(clock){
  ctx.globalCompositeOperation='source-over';
- // Warm atmosphere and a soft curtain of aurora above the stage.
- const atmosphere=ctx.createRadialGradient(w*.5,h*.55,0,w*.5,h*.55,Math.max(w,h)*.52);atmosphere.addColorStop(0,'#6a304518');atmosphere.addColorStop(.6,'#3620430a');atmosphere.addColorStop(1,'#00000000');ctx.fillStyle=atmosphere;ctx.fillRect(0,0,w,h);
- // Two translucent aurora curtains above the tree, with a gentle drifting edge.
- for(let band=0;band<2;band++){const gradient=ctx.createLinearGradient(0,h*.03,0,h*.26);gradient.addColorStop(0,'#00000000');gradient.addColorStop(.35,band?'#956ad627':'#68d6b821');gradient.addColorStop(.72,band?'#c293e320':'#6ad2cd1c');gradient.addColorStop(1,'#00000000');ctx.fillStyle=gradient;ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(w+20,0);for(let x=w+20;x>=-20;x-=16){const wave=Math.sin(x/w*7+clock*.055+band*2.1)*h*.022;ctx.lineTo(x,h*(.2+band*.025)+wave);}ctx.closePath();ctx.fill();}
- // A gold meteor crosses the distant sky occasionally.
- if(started&&!reduce){const phase=clock%14;if(phase<1.8){const progress=phase/1.8,x=w*(.98-progress*.7),y=h*(.13+progress*.24),length=Math.min(95,w*.22),gradient=ctx.createLinearGradient(x,y,x+length,y-length*.35);gradient.addColorStop(0,'#ffe7bcaa');gradient.addColorStop(1,'#ffe7bc00');ctx.strokeStyle=gradient;ctx.globalAlpha=Math.sin(progress*Math.PI)*.85;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+length,y-length*.35);ctx.stroke();point(x,y,1.4,.6);ctx.globalAlpha=1;}}
- // Low silhouettes sit behind the tree's starlight floor.
- ctx.globalAlpha=.32;ctx.fillStyle='#172338';ctx.beginPath();ctx.moveTo(0,h*.72);for(let x=0;x<=w+40;x+=35){const ridge=Math.sin(x*.034)*12+Math.sin(x*.071+1)*10;ctx.lineTo(x,h*.70-ridge);}ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ for(let i=0;i<3;i++){const x=w*(.18+i*.31)+Math.sin(clock*.05+i)*w*.08,y=h*(.25+i*.18),radius=Math.max(w*.72,h*.4),g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,i===1?'#742aa52b':i===0?'#204f6924':'#842b6421');g.addColorStop(1,'#10091b00');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+ // Light painterly wisps at the outer edge of the fantasy sky.
+ ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#70b6df';ctx.lineWidth=1;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-30,h*(.11+i*.055));ctx.bezierCurveTo(w*.25,h*(.08+i*.05)+Math.sin(clock*.1+i)*8,w*.12,h*(.23+i*.05),w*.4,h*(.17+i*.04));ctx.stroke();}ctx.restore();
  drawSnow(clock,false);
 }
 function launchFirework(x,y){
