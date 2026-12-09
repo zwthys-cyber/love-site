@@ -27,12 +27,13 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
  if(started){
   // Pull the camera back from the glowing ribbon to the entire tree over 7 seconds.
   const progress=reduce?1:Math.max(0,Math.min(1,(t-.15)/7)),zoom=ease(progress),camera=2.25+zoom*3.35,pitch=.19+zoom*.17,yaw=(reduce?.25:t*.105)+manualYaw;
-  const ready=zoom>.92,wasReady=document.body.classList.contains('scene-ready');document.body.classList.toggle('scene-ready',ready);$('footer').inert=!ready;$('#music').inert=!ready;$('#fireworks').inert=!ready;if(ready&&!wasReady)$('#letterBtn').focus({preventScroll:true});
+  const ready=zoom>.92,wasReady=document.body.classList.contains('scene-ready');document.body.classList.toggle('scene-ready',ready);$('footer').inert=!ready;$('#music').inert=!ready;if(ready&&!wasReady)$('#letterBtn').focus({preventScroll:true});
   const unit=Math.min(h*.175,w*.385),cy=h*.50,cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosP=Math.cos(pitch),sinP=Math.sin(pitch);
   function project(x,y,z,face=false){const rx=face?x:x*cosY+z*sinY,rz=face?z:-x*sinY+z*cosY,py=y*cosP-rz*sinP,depth=y*sinP+rz*cosP;const distance=camera+depth;if(distance<.45)return null;const scale=5.6/distance;return {x:w/2+rx*unit*scale,y:cy-py*unit*scale,k:scale,depth};}
   drawTreeStructure(project,yaw,clock,zoom);
   const points=[];
   if(heartMix>.001)for(const p of particles){const tree=project(p.x,p.y,p.z),heart=project(p.hx*1.03*p.fill,p.hy*1.03*p.fill+.12,p.z*.13,true);if(tree&&heart){const pos={x:tree.x+(heart.x-tree.x)*heartMix,y:tree.y+(heart.y-tree.y)*heartMix,k:tree.k+(heart.k-tree.k)*heartMix,depth:tree.depth+(heart.depth-tree.depth)*heartMix};points.push({...pos,s:p.s,alpha:heartMix*(.44+.18*Math.sin(clock*1.4+p.phase))*(.76-.14*tree.depth),rose:p.phase>2.7});}}
+  if(heartMix>.1&&points.length){let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(const p of points){left=Math.min(left,p.x);right=Math.max(right,p.x);top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);}const caption=$('#secretText');caption.style.left=((left+right)/2)+'px';caption.style.top=(top+(bottom-top)*.47)+'px';caption.style.width=Math.min(260,(right-left)*.64)+'px';canvas.dataset.heartBounds=JSON.stringify({left,right,top,bottom});}
   points.sort((a,b)=>b.depth-a.depth);
   for(const p of points){const size=Math.min(4,p.s*p.k)*(w<650?.95:1.1);if(p.alpha<=.01)continue;point(p.x,p.y,size,p.alpha,p.rose);if(p.ornament){ctx.globalAlpha=p.alpha*.7;ctx.strokeStyle=p.color;ctx.lineWidth=.65;ctx.beginPath();const r=Math.min(3.3,p.k*2);ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.stroke();}}
 
