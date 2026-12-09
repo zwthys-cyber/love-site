@@ -5,3 +5,8 @@
 
 /* A shorter two-line message follows the actual heart, rather than the viewport. */
 .secretText{right:auto;left:50%;top:50%;font-size:clamp(18px,5vw,26px);line-height:1.4;letter-spacing:.12em;transform:translate(-50%,-50%) translateY(10px);text-shadow:0 0 18px #c8a8e77a}.secretText span{display:block;white-space:nowrap}.secretText small{display:block;font-size:14px;line-height:1.6;letter-spacing:.24em;margin-top:8px;color:#e2bff4}.in-love .secretText{transform:translate(-50%,-50%)}
+
+/* Compact music control with no visible playback-status words. */
+.music{width:38px;height:38px;min-height:38px;padding:8px;display:grid;place-items:center;border-radius:50%}.music svg{width:20px;height:20px}.music .sound-waves{display:none}.music[aria-pressed=true] .sound-waves{display:block}.music[aria-pressed=true] .sound-muted{display:none}
+/* Keep the wording still; only opacity changes after the heart has settled. */
+.secretText,.in-love .secretText{z-index:4;opacity:0;transform:translate(-50%,-50%);transition:opacity .65s ease;will-change:opacity;text-shadow:0 1px 6px #150b24,0 0 18px #c8a8e77a}.in-love.heart-message-ready .secretText{opacity:1;transform:translate(-50%,-50%)}

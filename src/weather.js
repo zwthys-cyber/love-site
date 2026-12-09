@@ -8,7 +8,7 @@ function initWeather(){
 }
 function drawSnow(clock,front){
  ctx.globalCompositeOperation='source-over';
- for(const flake of snowflakes){if(flake.front!==front)continue;const x=(flake.x*w+Math.sin(clock*.4+flake.phase)*20+w)%w,y=(flake.y*h+clock*flake.speed)%(h+30)-15;
+ for(const flake of snowflakes){if(flake.front!==front)continue;const x=(flake.x*w+Math.sin(clock*.4+flake.phase)*20+w)%w,y=(flake.y*h+clock*flake.speed)%(h+30)-15;if(front&&isHeartCaptionArea(x,y))continue;
   ctx.save();ctx.translate(x,y);ctx.rotate(flake.angle+(reduce?0:clock*.13));ctx.globalAlpha=front?.52:.29;ctx.strokeStyle='#ecf5ff';ctx.fillStyle='#edf6ff';
   if(flake.size<3){ctx.beginPath();ctx.arc(0,0,flake.size*.55,0,Math.PI*2);ctx.fill();}
   else{ctx.lineWidth=.7;ctx.beginPath();for(let arm=0;arm<6;arm++){const a=arm*Math.PI/3,s=flake.size;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*s,Math.sin(a)*s);for(const side of [-1,1]){const bx=Math.cos(a)*s*.58,by=Math.sin(a)*s*.58;ctx.moveTo(bx,by);ctx.lineTo(bx-Math.cos(a+side*.85)*s*.3,by-Math.sin(a+side*.85)*s*.3);}}ctx.stroke();}ctx.restore();

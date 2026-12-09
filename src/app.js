@@ -11,15 +11,16 @@ $('#showAll').addEventListener('click',finishLetter);$('#closeLetter').addEventL
 // A quiet original music-box motif, synthesized locally: no external audio requests.
 let audio=null,musicOn=false,musicTimer=null,noteIndex=0;
 const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,659.25,783.99,1046.5,783.99,587.33,659.25,523.25,0];
-function stopMusic(){musicOn=false;clearTimeout(musicTimer);musicTimer=null;if(audio)audio.suspend().catch(()=>{});$('#music').setAttribute('aria-pressed','false');$('#music').textContent='♫ 听一点温柔';}
+function updateMusicControl(){const button=$('#music');button.setAttribute('aria-pressed',String(musicOn));button.setAttribute('aria-label',musicOn?'暂停音乐':'播放音乐');}
+function stopMusic(){musicOn=false;clearTimeout(musicTimer);musicTimer=null;if(audio)audio.suspend().catch(()=>{});$('#music').setAttribute('aria-pressed','false');updateMusicControl();}
 function playNote(){if(!musicOn||document.hidden)return;const freq=melody[noteIndex++%melody.length];if(freq){const osc=audio.createOscillator(),gain=audio.createGain(),time=audio.currentTime;osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(.045,time+.025);gain.gain.exponentialRampToValueAtTime(.0001,time+1.7);osc.connect(gain);gain.connect(audio.destination);osc.start(time);osc.stop(time+1.8);}musicTimer=setTimeout(playNote,620);}
 let musicStarting=null;
 function startMusic(){
  if(musicOn)return Promise.resolve(true);if(musicStarting)return musicStarting;
  const Audio=window.AudioContext||window.webkitAudioContext;
- if(!Audio){$('#music').textContent='此浏览器暂不支持音乐';return Promise.resolve(false);}
+ if(!Audio){$('#music').disabled=true;$('#music').setAttribute('aria-label','此浏览器暂不支持音乐');return Promise.resolve(false);}
  try{audio=audio||new Audio();}catch{stopMusic();return Promise.resolve(false);}
- musicStarting=audio.resume().then(()=>{if(audio.state!=='running')return false;if(!musicOn){musicOn=true;$('#music').setAttribute('aria-pressed','true');$('#music').textContent='♫ 音乐轻轻播放中';playNote();}return true;}).catch(()=>{stopMusic();return false;}).finally(()=>{musicStarting=null;});
+ musicStarting=audio.resume().then(()=>{if(audio.state!=='running')return false;if(!musicOn){musicOn=true;$('#music').setAttribute('aria-pressed','true');updateMusicControl();playNote();}return true;}).catch(()=>{stopMusic();return false;}).finally(()=>{musicStarting=null;});
  return musicStarting;
 }
 $('#music').addEventListener('click',()=>{if(musicOn)stopMusic();else void startMusic();});
