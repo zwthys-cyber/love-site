@@ -27,6 +27,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
  if(started){
   // Pull the camera back from the glowing ribbon to the entire tree over 7 seconds.
   const progress=reduce?1:Math.max(0,Math.min(1,(t-.15)/7)),zoom=ease(progress),camera=2.25+zoom*3.35,pitch=.19+zoom*.17,yaw=(reduce?.25:t*.105)+manualYaw;
+  const ready=zoom>.92,wasReady=document.body.classList.contains('scene-ready');document.body.classList.toggle('scene-ready',ready);$('footer').inert=!ready;$('#music').inert=!ready;$('#fireworks').inert=!ready;if(ready&&!wasReady)$('#letterBtn').focus({preventScroll:true});
   const unit=Math.min(h*.175,w*.385),cy=h*.50,cosY=Math.cos(yaw),sinY=Math.sin(yaw),cosP=Math.cos(pitch),sinP=Math.sin(pitch);
   function project(x,y,z,face=false){const rx=face?x:x*cosY+z*sinY,rz=face?z:-x*sinY+z*cosY,py=y*cosP-rz*sinP,depth=y*sinP+rz*cosP;const distance=camera+depth;if(distance<.45)return null;const scale=5.6/distance;return {x:w/2+rx*unit*scale,y:cy-py*unit*scale,k:scale,depth};}
   drawTreeStructure(project,yaw,clock,zoom);
