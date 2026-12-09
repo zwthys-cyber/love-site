@@ -1,9 +1,17 @@
 // Painted 2.5D artwork, with a camera pullback and independent foreground animation.
 const fantasyArt=document.querySelector('#fantasyArt');
-function fantasyLayout(zoom=1){const height=Math.min(h*(h<650?.5:.55),w*1.15,620),scale=1+(1-zoom)*1.25,parallax=Math.sin(manualYaw)*Math.min(w*.045,24);return {height,width:height*1115/1410,scale,x:w*.5+parallax+(1-zoom)*w*.055,y:h*.52+(1-zoom)*height*.09};}
+let fantasyOverview={height:0,y:0};
+function updateFantasyLayout(){
+ // Measure only when the viewport or text layout changes, never on every frame.
+ const top=$('.intro').getBoundingClientRect().bottom+14;
+ const bottom=$('footer').getBoundingClientRect().top-30;
+ const height=Math.max(80,Math.min(h*(h<650?.5:.55),w*1.15,620,(bottom-top)/1.02));
+ fantasyOverview={height,y:(top+bottom)/2};
+}
+function fantasyLayout(zoom=1){const {height,y}=fantasyOverview,scale=1+(1-zoom)*1.25,parallax=Math.sin(manualYaw)*Math.min(w*.045,24);return {height,width:height*1115/1410,scale,x:w*.5+parallax+(1-zoom)*w*.055,y:y+(1-zoom)*height*.09};}
 function drawTreeStructure(project,yaw,clock,zoom){
  const layout=fantasyLayout(zoom),{height,width,scale,x,y}=layout,alpha=1-heartMix;
- canvas.dataset.treeStyle='painted';canvas.dataset.artScale=scale.toFixed(3);canvas.dataset.treeImageReady=String(fantasyArt.complete&&fantasyArt.naturalWidth>0);canvas.dataset.treeArtHeight=height.toFixed(1);
+ canvas.dataset.treeStyle='painted';canvas.dataset.artScale=scale.toFixed(3);canvas.dataset.treeImageReady=String(fantasyArt.complete&&fantasyArt.naturalWidth>0);canvas.dataset.treeArtHeight=height.toFixed(1);canvas.dataset.treeArtBounds=JSON.stringify({top:y-height*.51*scale,bottom:y+height*.51*scale});
  if(alpha<.005)return;
  // A brushed, floating island underneath the painted trunk.
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(x,y+height*.49*scale);ctx.rotate(-.035+Math.sin(manualYaw)*.012);ctx.scale(scale,scale);ctx.globalAlpha=alpha;

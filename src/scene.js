@@ -7,7 +7,7 @@ let particles=[],floor=[],snow=[],ornaments=[],bursts=[],seed=12,drag=null;
 let heartGeometry=null;
 const giftButtons=Array.from(document.querySelectorAll('.orbit-gift'));
 function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;initWeather();ctx.setTransform(dpr,0,0,dpr,0,0);seed=12;particles=[];floor=[];snow=[];ornaments=[];
+function resize(){w=innerWidth;h=innerHeight;updateFantasyLayout();dpr=Math.min(devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;initWeather();ctx.setTransform(dpr,0,0,dpr,0,0);seed=12;particles=[];floor=[];snow=[];ornaments=[];
  const count=w<650?1100:1700;
  for(let i=0;i<count;i++){const f=Math.min(.994,Math.floor(rand()*17)/17+rand()*.025),a=rand()*Math.PI*2,r=.84*Math.pow(1-f,.86)*(.92+.08*rand());particles.push({x:Math.cos(a)*r,y:-.95+f*2.27,z:Math.sin(a)*r,s:.4+rand()*.82,phase:rand()*6.28,hx:Math.pow(Math.sin(a),3),hy:(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16,fill:.82+rand()*.18});}
  // The heart and caption share one stable layout, calculated only on resize.

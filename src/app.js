@@ -52,4 +52,5 @@ $('#orbitHeart').addEventListener('click',()=>$('#secret').click());
 $('#orbitChii').addEventListener('click',()=>$('#mascot').click());
 
 
+const fantasyTextObserver=new ResizeObserver(updateFantasyLayout);fantasyTextObserver.observe($('.intro'));fantasyTextObserver.observe($('footer'));
 resize();requestAnimationFrame(frame);
