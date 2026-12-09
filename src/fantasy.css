@@ -10,3 +10,6 @@
 .music{width:38px;height:38px;min-height:38px;padding:8px;display:grid;place-items:center;border-radius:50%}.music svg{width:20px;height:20px}.music .sound-waves{display:none}.music[aria-pressed=true] .sound-waves{display:block}.music[aria-pressed=true] .sound-muted{display:none}
 /* Keep the wording still; only opacity changes after the heart has settled. */
 .secretText,.in-love .secretText{z-index:4;opacity:0;transform:translate(-50%,-50%);transition:opacity .65s ease;will-change:opacity;text-shadow:0 1px 6px #150b24,0 0 18px #c8a8e77a}.in-love.heart-message-ready .secretText{opacity:1;transform:translate(-50%,-50%)}
+
+/* Give the salutation a gentler scale and keep the letter paragraphs closer. */
+.letter-title{font-size:26px;margin:13px 0}.letter-body{line-height:1.8}.sign{margin:20px 0}@media(max-width:650px){.letter-title{font-size:24px}}
