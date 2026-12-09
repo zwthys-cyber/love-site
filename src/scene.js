@@ -36,8 +36,8 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
   for(const p of points){const size=Math.min(4,p.s*p.k)*(w<650?.95:1.1);if(p.alpha<=.01)continue;point(p.x,p.y,size,p.alpha,p.rose);if(p.ornament){ctx.globalAlpha=p.alpha*.7;ctx.strokeStyle=p.color;ctx.lineWidth=.65;ctx.beginPath();const r=Math.min(3.3,p.k*2);ctx.moveTo(p.x-r,p.y);ctx.lineTo(p.x+r,p.y);ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x,p.y+r);ctx.stroke();}}
 
   // Three orbiting gifts remain interactive through projected DOM buttons.
-  const art=fantasyLayout(zoom),floorY=art.y+art.height*.49;
-  giftButtons.forEach((button,i)=>{const offsets=[-.34,.34,.18],gx=art.x+w*offsets[i]+(reduce?0:Math.sin(clock*.2+i)*3);button.style.left=Math.max(23,Math.min(w-23,gx))+'px';button.style.top=Math.min(h-142,floorY-4+(i===2?8:0))+'px';button.style.transform='translate(-50%,-50%) scale(.86)';button.style.opacity=String(Math.min(1,zoom*1.7));button.style.visibility=zoom>.3?'visible':'hidden';});
+  const art=fantasyLayout(zoom),floorY=art.y+art.height*.49*art.scale;
+  giftButtons.forEach((button,i)=>{const offsets=[-.34,.34,.18],gx=art.x+w*offsets[i]+(reduce?0:Math.sin(clock*.2+i)*3);button.style.left=Math.max(23,Math.min(w-23,gx))+'px';button.style.top=Math.min(h-142,floorY-4+(i===2?8:0))+'px';button.style.transform='translate(-50%,-50%) scale(.86)';button.style.opacity=String(Math.max(0,Math.min(1,(zoom-.88)/.12)));button.style.visibility=zoom>.9?'visible':'hidden';});
   canvas.dataset.treeOrnaments=String(ornaments.length);canvas.dataset.cameraPhase=progress>=1?'overview':'pullback';canvas.dataset.cameraDistance=camera.toFixed(3);
  }
  for(const b of bursts){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=10*dt;point(b.x,b.y,1.1,1-b.age/2.2);}bursts=bursts.filter(b=>b.age<2.2);

@@ -12,8 +12,8 @@ function drawTreeStructure(project,yaw,clock,zoom){
  ctx.restore();
  if(fantasyArt.complete&&fantasyArt.naturalWidth){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(manualYaw)*.018+(reduce?0:Math.sin(clock*.19)*.003));ctx.scale(scale,scale);ctx.globalAlpha=alpha;ctx.drawImage(fantasyArt,-width/2,-height/2,width,height);ctx.restore();}
  // The sender and Chiikawa sit together on the floating island.
- const floorY=y+height*.49;
- const mascot=$('#mascot'),sender=$('#sceneSender');mascot.style.left=(x+27)+'px';mascot.style.top=(floorY-66)+'px';sender.style.left=(x-28)+'px';sender.style.top=(floorY-37)+'px';
+ const floorY=y+height*.49*scale,arrival=Math.max(0,Math.min(1,(zoom-.88)/.12));
+ const mascot=$('#mascot'),sender=$('#sceneSender');mascot.style.opacity=String(arrival);sender.style.opacity=String(arrival);mascot.style.visibility=zoom>.9?'visible':'hidden';sender.style.visibility=zoom>.9?'visible':'hidden';mascot.style.left=(x+27)+'px';mascot.style.top=(floorY-66)+'px';sender.style.left=(x-28)+'px';sender.style.top=(floorY-37)+'px';
 }
 function drawFantasyVisitors(clock,front){
  if(!started)return;ctx.save();ctx.globalCompositeOperation='lighter';
